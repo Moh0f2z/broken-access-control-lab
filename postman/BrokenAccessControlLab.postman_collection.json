@@ -1,0 +1,728 @@
+{
+  "info": {
+    "_postman_id": "b7f4c1a2-9d3e-4c5b-8a71-2e6f0d9c4b11",
+    "name": "Broken Access Control Lab",
+    "description": "Requests for the vulnerable app (port 3000) and the secure reference app (port 3001). Set `token` to token-alice, token-bob, or token-charlie. All data is fictional and local.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "vulnerableBase", "value": "http://localhost:3000" },
+    { "key": "secureBase", "value": "http://localhost:3001" },
+    { "key": "token", "value": "token-alice" }
+  ],
+  "item": [
+    {
+      "name": "00 Auth",
+      "item": [
+        {
+          "name": "Login as Alice",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"alice\",\"password\":\"alice123\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{vulnerableBase}}/login",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Current session",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/api/session",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["api", "session"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 Basic IDOR",
+      "item": [
+        {
+          "name": "Baseline - Alice reads Alice",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/basic-idor/api/v5/users/10",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "basic-idor", "api", "v5", "users", "10"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "IDOR - Alice reads Bob",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/basic-idor/api/v5/users/9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "basic-idor", "api", "v5", "users", "9"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Multi-ID filter",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/basic-idor/api/users?id=10,9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "basic-idor", "api", "users"],
+              "query": [
+                { "key": "id", "value": "10,9" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Query identity - Bob inbox",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/basic-idor/api/messages?user_id=9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "basic-idor", "api", "messages"],
+              "query": [
+                { "key": "user_id", "value": "9" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nested project - Bob project",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/basic-idor/api/users/10/projects/5",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "basic-idor", "api", "users", "10", "projects", "5"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Path Normalization",
+      "item": [
+        {
+          "name": "Baseline",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/path-normalization/api/v5/users/9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "path-normalization", "api", "v5", "users", "9"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trailing slash",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/path-normalization/api/v5/users/9/",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "path-normalization", "api", "v5", "users", "9", ""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Double slash",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/path-normalization/api/v5/double/users//9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "path-normalization", "api", "v5", "double", "users", "", "9"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Encoded separator",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/path-normalization/api/v5/resolve/users%2f9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "path-normalization", "api", "v5", "resolve", "users%2f9"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Double encoded separator",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/path-normalization/api/v5/resolve/users%252f9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "path-normalization", "api", "v5", "resolve", "users%252f9"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "NUL byte",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/path-normalization/api/legacy/users/9%00",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "path-normalization", "api", "legacy", "users", "9%00"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 API Versioning",
+      "item": [
+        {
+          "name": "v5 protected",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/api-versioning/api/v5/users/9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "api-versioning", "api", "v5", "users", "9"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "v1 downgrade",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/api-versioning/api/v1/users/9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "api-versioning", "api", "v1", "users", "9"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Details sub-path",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/api-versioning/api/v5/users/9/details",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "api-versioning", "api", "v5", "users", "9", "details"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Extension routing .json",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/api-versioning/api/user/9.json",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "api-versioning", "api", "user", "9.json"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Parameter Pollution",
+      "item": [
+        {
+          "name": "Single value",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/hpp/api/user?user-id=10",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "hpp", "api", "user"],
+              "query": [{ "key": "user-id", "value": "10" }]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Duplicate parameter",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/hpp/api/user?user-id=10&user-id=9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "hpp", "api", "user"],
+              "query": [
+                { "key": "user-id", "value": "10" },
+                { "key": "user-id", "value": "9" }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Type Confusion",
+      "item": [
+        {
+          "name": "Numeric route",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/type-confusion/api/v5/users/9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "type-confusion", "api", "v5", "users", "9"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Numeric suffix 9abc",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/type-confusion/api/v5/users/9abc",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "type-confusion", "api", "v5", "users", "9abc"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Prefix bypass",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/type-confusion/api/v5/prefix/users/1",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "type-confusion", "api", "v5", "prefix", "users", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Nested object id",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\":{\"id\":9}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/type-confusion/api/profile",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "type-confusion", "api", "profile"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 Method Bypass",
+      "item": [
+        {
+          "name": "GET delete (guarded)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/method-bypass/users/delete/9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "method-bypass", "users", "delete", "9"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST delete (unguarded, destructive)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/method-bypass/users/delete/9",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "method-bypass", "users", "delete", "9"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 Header Routing",
+      "item": [
+        {
+          "name": "Public ping",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/header-routing/public/ping",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "header-routing", "public", "ping"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X-Original-URL rewrite",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-Original-URL", "value": "/api/v5/users/9" }
+            ],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/header-routing/public/ping",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "header-routing", "public", "ping"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 MFLAC",
+      "item": [
+        {
+          "name": "Lowercase admin (guarded)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/mflac/admin/profile",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "mflac", "admin", "profile"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Uppercase ADMIN (bypass)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/mflac/ADMIN/profile",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "mflac", "ADMIN", "profile"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 JSON Pollution",
+      "item": [
+        {
+          "name": "Single own id",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"user_id\":10}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/json-pollution/api/get_profile",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "json-pollution", "api", "get_profile"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Duplicate JSON key",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"user_id\":10,\"user_id\":9}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/json-pollution/api/get_profile",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "json-pollution", "api", "get_profile"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10 Business Logic",
+      "item": [
+        {
+          "name": "Complete without paying",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/business-logic/api/orders/100/complete",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "business-logic", "api", "orders", "100", "complete"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout for one cent",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[{\"sku\":\"LAB-1\",\"qty\":1,\"unitCents\":1}],\"totalCents\":1}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/business-logic/api/cart/checkout",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "business-logic", "api", "cart", "checkout"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Self role escalation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\":\"admin\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/business-logic/api/users/10/role",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "business-logic", "api", "users", "10", "role"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Transfer Bob document",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"toUserId\":10}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/business-logic/api/documents/8/transfer",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "business-logic", "api", "documents", "8", "transfer"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Approve draft",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/business-logic/api/documents/7/approve",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "business-logic", "api", "documents", "7", "approve"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Wallet redeem",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amountCents\":6000}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/business-logic/api/wallet/redeem",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "business-logic", "api", "wallet", "redeem"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Export (quota)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/business-logic/api/export",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "business-logic", "api", "export"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "11 Advanced",
+      "item": [
+        {
+          "name": "Gateway identity header",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-User-Id", "value": "9" }
+            ],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/advanced/api/gateway/profile",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "advanced", "api", "gateway", "profile"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Report aggregation",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{vulnerableBase}}/lab/advanced/api/reports/1",
+              "host": ["{{vulnerableBase}}"],
+              "path": ["lab", "advanced", "api", "reports", "1"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "99 Secure Comparisons",
+      "item": [
+        {
+          "name": "Secure - IDOR denied",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{secureBase}}/lab/basic-idor/api/v5/users/9",
+              "host": ["{{secureBase}}"],
+              "path": ["lab", "basic-idor", "api", "v5", "users", "9"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Secure - duplicate JSON denied",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"user_id\":10,\"user_id\":9}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{secureBase}}/lab/json-pollution/api/get_profile",
+              "host": ["{{secureBase}}"],
+              "path": ["lab", "json-pollution", "api", "get_profile"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Secure - header rewrite denied",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "X-Original-URL", "value": "/api/v5/users/9" }
+            ],
+            "url": {
+              "raw": "{{secureBase}}/lab/header-routing/public/ping",
+              "host": ["{{secureBase}}"],
+              "path": ["lab", "header-routing", "public", "ping"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

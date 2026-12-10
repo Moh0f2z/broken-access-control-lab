@@ -1,0 +1,45 @@
+{
+  "name": "broken-access-control-lab",
+  "version": "1.0.0",
+  "description": "Hands-on lab for teaching Broken Access Control, IDOR/BOLA, MFLAC and business logic vulnerabilities with intentionally vulnerable Express.js applications.",
+  "main": "vulnerable-app/server.js",
+  "scripts": {
+    "start": "node vulnerable-app/server.js",
+    "start:vulnerable": "node vulnerable-app/server.js",
+    "start:secure": "node secure-app/server.js",
+    "dev:vulnerable": "node --watch vulnerable-app/server.js",
+    "test": "jest --runInBand",
+    "test:vulnerable": "jest tests/vulnerable --runInBand",
+    "test:secure": "jest tests/secure --runInBand",
+    "test:verbose": "jest --runInBand --verbose"
+  },
+  "keywords": [
+    "security",
+    "broken-access-control",
+    "idor",
+    "bola",
+    "mflac",
+    "business-logic",
+    "express",
+    "education",
+    "lab"
+  ],
+  "author": "Application Security Education",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 15000,
+    "verbose": false
+  }
+}

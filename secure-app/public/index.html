@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Broken Access Control Lab — Secure Reference</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot ok"></span>
+      <div>
+        <h1>Broken Access Control Lab — Secure Reference</h1>
+        <p class="sub">Hardened Express.js implementation · same endpoints, enforced authorization</p>
+      </div>
+    </div>
+    <div class="session">
+      <span id="whoami">Not logged in</span>
+      <button id="logout" class="ghost" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>1. Choose a fictional user</h2>
+      <p class="muted">Passwords follow the pattern <code>name123</code>. Alice is user 10, Bob is user 9, Charlie is the administrator (1).</p>
+      <div class="row">
+        <label>User
+          <select id="login-user">
+            <option value="alice">Alice (user, id 10)</option>
+            <option value="bob">Bob (user, id 9)</option>
+            <option value="charlie">Charlie (admin, id 1)</option>
+            <option value="dana">Dana (user, id 4)</option>
+            <option value="eve">Eve (user, id 5)</option>
+          </select>
+        </label>
+        <label>Base URL
+          <input id="base-url" value="http://localhost:3001" spellcheck="false">
+        </label>
+        <button id="login" type="button">Login</button>
+      </div>
+      <p id="login-msg" class="msg"></p>
+    </section>
+
+    <section class="card">
+      <h2>2. One-click exploit demos</h2>
+      <p class="muted">Each button loads a request into the runner below. Press <strong>Send</strong> to execute it.</p>
+      <div id="demos" class="demos"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Request runner</h2>
+      <div class="row">
+        <label class="grow">Method
+          <select id="method">
+            <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
+          </select>
+        </label>
+        <label class="grow2">Path
+          <input id="path" value="/lab/basic-idor/api/v5/users/9" spellcheck="false">
+        </label>
+        <button id="send" type="button">Send</button>
+      </div>
+      <div class="grid2">
+        <label>Headers (JSON)
+          <textarea id="headers" rows="6" spellcheck="false">{}</textarea>
+        </label>
+        <label>Body (raw text)
+          <textarea id="body" rows="6" spellcheck="false"></textarea>
+        </label>
+      </div>
+      <div class="row">
+        <button id="clear" class="ghost" type="button">Clear output</button>
+        <span id="status" class="status"></span>
+      </div>
+      <pre id="output" class="output" aria-live="polite"></pre>
+    </section>
+
+    <section class="card">
+      <h2>4. Race-condition demo</h2>
+      <p class="muted">Sends five concurrent redemptions of 6,000 cents against a 10,000-cent wallet. The secure app permits at most one and returns <code>400 insufficient_funds</code> for the rest.</p>
+      <button id="race" type="button">Fire 5 concurrent redemptions</button>
+      <pre id="race-output" class="output" aria-live="polite"></pre>
+    </section>
+
+    <footer class="footer">
+      <p>This is the hardened reference implementation. It uses the same fictional data and is intended for local comparison only.</p>
+    </footer>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
