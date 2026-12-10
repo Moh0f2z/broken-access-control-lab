@@ -23,6 +23,7 @@ Everything runs against **fictional, in-memory data**. There is no external serv
 - [Screenshots](#screenshots)
 - [Demo accounts and tokens](#demo-accounts-and-tokens)
 - [Repository structure](#repository-structure)
+- [Educational curriculum](#educational-curriculum)
 - [Modules and lessons](#modules-and-lessons)
 - [Difficulty levels](#difficulty-levels)
 - [Running the tests](#running-the-tests)
@@ -210,9 +211,24 @@ The bearer token format is deliberately trivial (`token-<username>`). It is **no
 ```text
 broken-access-control-lab/
 ├── README.md
+├── EDUCATIONAL_CONTENT.md  # master curriculum index
 ├── package.json
 ├── .gitignore
 ├── LICENSE
+│
+├── educational-content/
+│   ├── README.md
+│   ├── COURSE_ROADMAP.md
+│   ├── INSTRUCTOR_GUIDE.md
+│   ├── STUDENT_WORKBOOK.md
+│   ├── LAB_MAP.md
+│   ├── DIAGRAMS.md
+│   ├── level-1/            # six beginner chapters
+│   ├── level-2/            # twenty-one authorization chapters
+│   ├── level-3/            # seventeen business-logic chapters
+│   ├── javascript/         # language security fundamentals
+│   ├── request-analysis/   # manual testing handbook
+│   └── instructor/         # answer keys (instructor only)
 │
 ├── docs/
 │   ├── 01-authentication-vs-authorization.md
@@ -275,6 +291,27 @@ broken-access-control-lab/
 │
 └── screenshots/
 ```
+
+### Educational curriculum
+
+The repository now includes a complete book, not just labs. Start at
+[`EDUCATIONAL_CONTENT.md`](EDUCATIONAL_CONTENT.md) or the
+[course README](educational-content/README.md).
+
+| Part | Contents | Audience |
+| --- | --- | --- |
+| [Level 1](educational-content/level-1/01-introduction-to-web-application-security.md) | Web foundations, authentication vs authorization, access models, BOLA, HTTP analysis | Absolute beginner |
+| [JavaScript](educational-content/javascript/javascript-security-fundamentals.md) | Coercion, parsing, Express, async, SQL parameterization | Before advanced parsing labs |
+| [Request handbook](educational-content/request-analysis/practical-request-analysis-handbook.md) | Two-account, one-variable manual methodology with Burp | All testers |
+| [Level 2](educational-content/level-2/01-basic-idor-bola.md) | 21 authorization bypass families, each with a full lesson format | Intermediate |
+| [Level 3](educational-content/level-3/01-business-logic-fundamentals.md) | 17 business-logic, money, state, and concurrency chapters | Advanced |
+| [Instructor guide](educational-content/INSTRUCTOR_GUIDE.md) | Teaching order, demos, questions, assessment | Instructor |
+| [Student workbook](educational-content/STUDENT_WORKBOOK.md) | Questions and answer spaces without solutions | Student |
+| [Answer keys](educational-content/instructor/ANSWER_KEYS.md) | Separate instructor solutions and rubric | Instructor only |
+
+Every chapter links to a working lab. The [roadmap](educational-content/COURSE_ROADMAP.md)
+lists prerequisites, duration, lab, and outcome for every lesson. The
+[lab map](educational-content/LAB_MAP.md) maps each module to its chapters.
 
 ### Request flow
 
@@ -445,6 +482,12 @@ A ten-session course outline:
 10. **Capstone and remediation** — Module 11 plus `docs/06`. Students write a centralized policy and a regression test.
 
 Each module README ends with the exact commands for a classroom demo.
+
+The ten-session outline above is the short version. The complete course, with
+full chapters, diagrams, instructor notes, workbook, and assessment, is in
+[`educational-content/`](educational-content/README.md). Use the
+[course roadmap](educational-content/COURSE_ROADMAP.md) for a two-week,
+eight-week, or self-study schedule.
 
 ---
 
