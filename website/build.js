@@ -200,6 +200,7 @@ function classify(rel) {
 function navLabel(rel, title) {
   if (rel === 'README.md') return 'Repository README';
   if (rel === 'EDUCATIONAL_CONTENT.md') return 'Curriculum Index';
+  if (rel === 'educational-content/README.md') return 'Course Introduction';
   const fileName = path.posix.basename(rel, '.md');
   const number = (fileName.match(/^(\d+)/) || [])[1];
   const clean = title.replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim();
@@ -637,7 +638,7 @@ function renderHome() {
     },
     {
       level: 'Intermediate',
-      title: 'Authorization bypass',
+      title: 'Broken Access Control',
       href: relHref(home.out, sortedSection('intermediate')[0].out),
       count: `21 chapters + ${lessons} lab lessons`,
       text: 'Parser differentials, path normalization, API versions, parameter pollution, MFLAC, mass assignment and multi-tenancy.',
@@ -645,7 +646,7 @@ function renderHome() {
     },
     {
       level: 'Advanced',
-      title: 'Business logic',
+      title: 'Business Logic',
       href: relHref(home.out, sortedSection('advanced')[0].out),
       count: '17 chapters + capstone',
       text: 'State machines, price tampering, races, TOCTOU, double spending, quota logic and chained authorization flaws.',
