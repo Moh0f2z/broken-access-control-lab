@@ -1,0 +1,17 @@
+node_modules
+.git
+.github
+site
+website
+tests
+docs
+educational-content
+exercises
+screenshots
+postman
+scripts
+.playwright-mcp
+*.log
+npm-debug.log*
+coverage
+.nyc_output

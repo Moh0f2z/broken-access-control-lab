@@ -1,0 +1,45 @@
+# Local-only lab environment.
+#
+# Security model:
+#   - both ports are published on 127.0.0.1 only (never 0.0.0.0)
+#   - containers run as the unprivileged "node" user
+#   - filesystems are read-only with a tmpfs for /tmp
+#   - no-new-privileges is enabled
+#
+# The vulnerable service is deliberately insecure. Do not remove the 127.0.0.1
+# bindings, do not put this behind a public reverse proxy, and do not deploy it
+# to a shared host.
+
+services:
+  vulnerable:
+    build:
+      context: .
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:3000:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  secure:
+    build:
+      context: .
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+    command: ["node", "secure-app/server.js"]
+    ports:
+      - "127.0.0.1:3001:3001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - vulnerable
+    restart: unless-stopped

@@ -13,6 +13,28 @@ Everything runs against **fictional, in-memory data**. There is no external serv
 
 ---
 
+## Academy website
+
+The complete curriculum is published as a static academy site:
+
+**https://moh0f2z.github.io/broken-access-control-lab/**
+
+The site is generated from the Markdown in this repository by
+[`website/build.js`](website/build.js). The Markdown remains the source of truth.
+
+```bash
+npm run site:build   # generate site/ from the curriculum
+npm run site:serve   # preview at http://127.0.0.1:4173
+npm run site:check   # verify internal links and anchors
+```
+
+Pushes to `master` run the regression tests, build the site, check links, and
+deploy through GitHub Pages (`.github/workflows/pages.yml`). The website is
+static only: **the vulnerable Express applications are not deployed**. Run them
+locally, as described below.
+
+---
+
 ## Table of contents
 
 - [Why this lab exists](#why-this-lab-exists)
@@ -158,6 +180,19 @@ curl -s http://localhost:3001/lab/basic-idor/api/v5/users/9 \
 
 The login endpoint also sets an `HttpOnly` `session` cookie, so a browser can rely on the cookie while scripts can use the bearer token.
 
+### 5. Run with Docker (optional, local only)
+
+```bash
+docker compose up --build
+# vulnerable: http://127.0.0.1:3000
+# secure:     http://127.0.0.1:3001
+```
+
+The compose file deliberately publishes both ports on `127.0.0.1`, runs the
+containers as the unprivileged `node` user, uses read-only filesystems, and
+enables `no-new-privileges`. Do not remove those restrictions or expose the
+vulnerable service to a shared network.
+
 ---
 
 ## Screenshots
@@ -215,6 +250,14 @@ broken-access-control-lab/
 ├── package.json
 ├── .gitignore
 ├── LICENSE
+├── Dockerfile              # local-only lab container
+├── docker-compose.yml      # binds both apps to 127.0.0.1
+├── .github/workflows/      # GitHub Pages deployment
+├── website/                # static academy generator and theme
+│   ├── build.js
+│   ├── serve.js
+│   ├── check-links.js
+│   └── assets/
 │
 ├── educational-content/
 │   ├── README.md
